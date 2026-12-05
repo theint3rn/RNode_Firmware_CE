@@ -1426,6 +1426,9 @@
       // On-board RGB LED is common anode
       #define LED_ON LOW
       #define LED_OFF HIGH
+      // LEDs can be switched off to save power with "rnodeconf --leds off"
+      // (or --np 0). The setting is stored on the device.
+      #define HAS_LED_DISABLE true
       const int pin_led_rx = 12; // Blue
       const int pin_led_tx = 11; // Red
 
@@ -1467,6 +1470,10 @@
 
   #ifndef HAS_BUSY
     const int pin_busy = -1;
+  #endif
+
+  #ifndef HAS_LED_DISABLE
+    #define HAS_LED_DISABLE false
   #endif
 
   #ifndef LED_ON

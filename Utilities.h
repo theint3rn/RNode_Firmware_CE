@@ -354,7 +354,30 @@ uint8_t boot_vector = 0x00;
     void led_tx_off() { digitalWrite(pin_led_tx, HIGH); }
 		void led_id_on()  { }
 		void led_id_off() { }
-  #elif BOARD_MODEL == BOARD_TECHO || BOARD_MODEL == BOARD_XIAO_NRF52
+  #elif BOARD_MODEL == BOARD_XIAO_NRF52
+    // LEDs can be disabled at runtime for power saving. The state is
+    // stored in the NeoPixel intensity config slot: 0 is off, anything
+    // else is on.
+    bool leds_enabled = true;
+    void led_set_intensity(uint8_t intensity) {
+      leds_enabled = intensity > 0;
+      if (!leds_enabled) {
+        digitalWrite(pin_led_rx, LED_OFF);
+        digitalWrite(pin_led_tx, LED_OFF);
+      }
+    }
+    void led_init() {
+      if (eeprom_read(eeprom_addr(ADDR_CONF_PSET)) == CONF_OK_BYTE) {
+        led_set_intensity(eeprom_read(eeprom_addr(ADDR_CONF_PINT)));
+      }
+    }
+    void led_rx_on()  { if (leds_enabled) digitalWrite(pin_led_rx, LED_ON); }
+    void led_rx_off() { digitalWrite(pin_led_rx, LED_OFF); }
+    void led_tx_on()  { if (leds_enabled) digitalWrite(pin_led_tx, LED_ON); }
+    void led_tx_off() { digitalWrite(pin_led_tx, LED_OFF); }
+    void led_id_on()  { }
+    void led_id_off() { }
+  #elif BOARD_MODEL == BOARD_TECHO
 		void led_rx_on()  { digitalWrite(pin_led_rx, LED_ON); }
 		void led_rx_off() {	digitalWrite(pin_led_rx, LED_OFF); }
 		void led_tx_on()  { digitalWrite(pin_led_tx, LED_ON); }

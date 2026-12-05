@@ -187,7 +187,7 @@ void setup() {
 
   Serial.begin(serial_baudrate);
 
-  #if HAS_NP
+  #if HAS_NP || HAS_LED_DISABLE
     led_init();
   #endif
 
@@ -1350,7 +1350,7 @@ void serial_callback(uint8_t sbyte) {
         }
       #endif
     } else if (command == CMD_NP_INT) {
-      #if HAS_NP
+      #if HAS_NP || HAS_LED_DISABLE
         if (sbyte == FESC) {
             ESCAPE = true;
         } else {
