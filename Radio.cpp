@@ -439,6 +439,12 @@ int sx126x::endPacket()
 {
     setPacketParams(_preambleLength, _implicitHeaderMode, _payloadLength, _crcMode);
 
+    #if BOARD_MODEL == BOARD_XIAO_NRF52
+      // Wio-SX1262: DIO2 drives the TX side of the RF switch, RXEN must
+      // be low while transmitting. It is set high again on receive().
+      if (_rxen != -1) { digitalWrite(_rxen, LOW); }
+    #endif
+
     // put in single TX mode
     uint8_t timeout[3] = {0};
     executeOpcode(OP_TX_6X, timeout, 3);
@@ -710,6 +716,8 @@ void sx126x::enableTCXO() {
     #elif BOARD_MODEL == BOARD_TBEAM_S_V1
       uint8_t buf[4] = {MODE_TCXO_1_8V_6X, 0x00, 0x00, 0xFF};
     #elif BOARD_MODEL == BOARD_HELTEC_T114
+      uint8_t buf[4] = {MODE_TCXO_1_8V_6X, 0x00, 0x00, 0xFF};
+    #elif BOARD_MODEL == BOARD_XIAO_NRF52
       uint8_t buf[4] = {MODE_TCXO_1_8V_6X, 0x00, 0x00, 0xFF};
     #elif BOARD_MODEL == BOARD_E22_ESP32
       uint8_t buf[4] = {MODE_TCXO_1_8V_6X, 0x00, 0x00, 0xFF};

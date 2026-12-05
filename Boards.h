@@ -123,6 +123,11 @@
   #define MODEL_16            0x16 // T-Echo 433 MHz
   #define MODEL_17            0x17 // T-Echo 868/915 MHz
 
+  #define PRODUCT_XIAO_NRF52  0x18 // Seeed XIAO nRF52840 with Wio-SX1262 kit
+  #define BOARD_XIAO_NRF52    0x53
+  #define MODEL_19            0x19 // XIAO nRF52840 Wio-SX1262, 433 MHz
+  #define MODEL_1A            0x1A // XIAO nRF52840 Wio-SX1262, 868/915 MHz
+
   #define PRODUCT_HMBRW       0xF0
   #define BOARD_HMBRW         0x32
   #define BOARD_HUZZAH32      0x34
@@ -1390,6 +1395,66 @@
       #define PIN_GPS_RX 37
       #define PIN_GPS_TX 39 
       #endif
+    #elif BOARD_MODEL == BOARD_XIAO_NRF52
+      // Seeed XIAO nRF52840 with the Wio-SX1262 kit board on the D-pin
+      // headers. Built with the Seeed nRF52 core (Seeeduino:nrf52), so all
+      // pin numbers below are Arduino D-pin numbers, not nRF GPIO numbers.
+      #define HAS_EEPROM false
+      #define HAS_DISPLAY false
+      #define HAS_BLUETOOTH false
+      #define HAS_BLE true
+      #define HAS_CONSOLE false
+      #define HAS_PMU true
+      #define HAS_NP false
+      #define HAS_SD false
+      #define HAS_TCXO true
+      #define HAS_BUSY true
+      #define HAS_INPUT false
+      #define HAS_SLEEP false
+      #define CONFIG_UART_BUFFER_SIZE 6144
+      #define CONFIG_QUEUE_SIZE 6144
+      #define CONFIG_QUEUE_MAX_LENGTH 200
+      #define EEPROM_SIZE 296
+      #define EEPROM_OFFSET EEPROM_SIZE-EEPROM_RESERVED
+      #define BLE_MANUFACTURER "Seeed"
+      #define BLE_MODEL "XIAO nRF52840"
+
+      // Battery divider enable (P0.14, active low) and sense (P0.31)
+      #define PIN_XIAO_VBAT_EN 14
+      #define PIN_XIAO_VBAT    32
+
+      // On-board RGB LED is common anode
+      #define LED_ON LOW
+      #define LED_OFF HIGH
+      const int pin_led_rx = 12; // Blue
+      const int pin_led_tx = 11; // Red
+
+      #define INTERFACE_COUNT 1
+
+      const uint8_t interfaces[INTERFACE_COUNT] = {SX1262};
+      const bool interface_cfg[INTERFACE_COUNT][3] = { 
+                    // SX1262
+          {
+              false, // DEFAULT_SPI
+              true, // HAS_TCXO
+              true  // DIO2_AS_RF_SWITCH
+          }
+      };
+      const int8_t interface_pins[INTERFACE_COUNT][10] = { 
+                  // SX1262
+          {
+              4, // pin_ss
+              8, // pin_sclk
+              10, // pin_mosi
+              9, // pin_miso
+              3, // pin_busy
+              1, // pin_dio
+              2, // pin_reset
+              -1, // pin_txen
+              5, // pin_rxen
+              -1  // pin_tcxo_enable
+          }
+      };
     #else
       #error An unsupported nRF board was selected. Cannot compile RNode firmware.
     #endif
