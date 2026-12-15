@@ -1419,6 +1419,10 @@
       #define BLE_MANUFACTURER "Seeed"
       #define BLE_MODEL "XIAO nRF52840"
 
+      // The stock XIAO bootloader uses SoftDevice S140 7.3.0, so the
+      // application starts at 0x27000 instead of 0x26000
+      #define APPLICATION_START 0x27000
+
       // Battery divider enable (P0.14, active low) and sense (P0.31)
       #define PIN_XIAO_VBAT_EN 14
       #define PIN_XIAO_VBAT    32

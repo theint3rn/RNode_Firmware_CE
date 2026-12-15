@@ -33,7 +33,11 @@
 // https://learn.adafruit.com/introducing-the-adafruit-nrf52840-feather/hathach-memory-map
 // each section follows along from one another, in this order
 // this is always at the start of the memory map
-#define APPLICATION_START 0x26000
+// Boards whose bootloader uses a different SoftDevice can override this in
+// Boards.h (S140 6.1.1 apps start at 0x26000, S140 7.3.0 apps at 0x27000)
+#ifndef APPLICATION_START
+  #define APPLICATION_START 0x26000
+#endif
 
 #define USER_DATA_START 0xED000
 
