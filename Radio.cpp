@@ -445,6 +445,15 @@ int sx126x::endPacket()
       if (_rxen != -1) { digitalWrite(_rxen, LOW); }
     #endif
 
+    // SX126x datasheet (DS_SX1261-2) section 15.1, "Modulation Quality with
+    // 500 kHz LoRa Bandwidth": before each transmission, bit 2 of register
+    // 0x0889 must be 0 for 500 kHz bandwidth and 1 for all others.
+    // Otherwise the transmitted signal is degraded at 500 kHz.
+    uint8_t tx_mod = readRegister(0x0889);
+    if (_bw == 0x06) { tx_mod &= ~(1 << 2); }
+    else             { tx_mod |=  (1 << 2); }
+    writeRegister(0x0889, tx_mod);
+
     // put in single TX mode
     uint8_t timeout[3] = {0};
     executeOpcode(OP_TX_6X, timeout, 3);
